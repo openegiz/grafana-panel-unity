@@ -1,0 +1,30 @@
+name: Build Grafana panel
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: yarn
+      - run: corepack enable
+      - run: yarn install --frozen-lockfile
+      - run: yarn build
+      - run: |
+          mkdir -p package/openegiz-unity-panel
+          cp -R dist/. package/openegiz-unity-panel/
+          cd package
+          zip -r ../openegiz-unity-panel.zip openegiz-unity-panel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openegiz-unity-panel
+          path: openegiz-unity-panel.zip
